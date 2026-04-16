@@ -13,8 +13,8 @@ Zone boundaries are assumed to extend 0.025 mm beyond the board edge on each sid
 Usage:
     # Expand from 58x50 to 65x55, move components, strip traces:
     python expand_board.py board.kicad_pcb \\
-        --old-width 58 --old-height 50 \\
-        --new-width 65 --new-height 55 \\
+        --old-width 40 --old-height 30 \\
+        --new-width 50 --new-height 40 \\
         --moves moves.json --strip-traces
 
     # Just resize the board outline and zones (no component moves):

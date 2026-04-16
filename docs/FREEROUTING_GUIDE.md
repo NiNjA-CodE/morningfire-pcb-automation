@@ -27,8 +27,8 @@ DSN         -->  KiCad:  x_mm = x_dsn / 10000
                          y_mm = -y_dsn / 10000
 
 Board boundary: Add ~50um margin
-  Example: 65mm x 55mm board
-  DSN boundary: 65050 x -55050 (with margin)
+  Example: 80mm x 60mm board
+  DSN boundary: 80050 x -60050 (with margin)
 ```
 
 ---
@@ -97,9 +97,9 @@ In the `(structure` section, add a GND plane polygon:
 ```
 (plane GND (polygon In1.Cu 0
   -25 25
-  65025 25
-  65025 -55025
-  -25 -55025
+  80025 25
+  80025 -60025
+  -25 -60025
 ))
 ```
 

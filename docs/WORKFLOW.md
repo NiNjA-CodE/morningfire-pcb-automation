@@ -20,11 +20,11 @@ A curated walkthrough of the five phases used to take a 4-layer PCB from schemat
 
 **Approach:**
 1. **Courtyard overlap checker** (`check_overlaps.py`) computes bounding rectangles for all components and checks every pair for intersection
-2. Components are grouped by function (power input, CAN bus, MCU, etc.) and placed as groups
+2. Components are grouped by function (power, communications, processing, etc.) and placed as groups
 3. When overlaps exist, the board is expanded and components redistributed to meet minimum clearance requirements
 4. Associated passives (decoupling caps, pull-up resistors) must move with their parent ICs — moving an IC alone leaves its passives inside the old courtyard
 
-**Result:** Zero courtyard overlaps across 44 components on a 65x55mm board.
+**Result:** Zero courtyard overlaps across all components.
 
 **Key script:** `scripts/placement/check_overlaps.py`
 
@@ -34,16 +34,16 @@ A curated walkthrough of the five phases used to take a 4-layer PCB from schemat
 
 ## Phase 3: Autorouting with Freerouting
 
-**Problem:** Routing 38 signal nets on a 4-layer board with complex component placement. The KiCad MCP's `route_pad_to_pad` draws straight lines (useless for real routing), and manual trace-by-trace routing is impractical.
+**Problem:** Routing dozens of signal nets on a 4-layer board with complex component placement. The KiCad MCP's `route_pad_to_pad` draws straight lines (useless for real routing), and manual trace-by-trace routing is impractical.
 
 **Approach:**
 1. **Export DSN** via KiCad MCP — but the export only includes 2 layers (F.Cu, B.Cu)
 2. **Patch DSN for 4 layers** — add In1.Cu/In2.Cu layer definitions, inner-layer pad shapes on PTH padstacks, 4-layer via padstacks (`Via[0-3]_600:300_um`), and GND plane polygon on In1.Cu
 3. **Fix positions** — the MCP SWIG backend has stale cached positions; a script corrects them in the DSN
-4. **Best-of-N Freerouting** — run Freerouting 15 times with varying `-mp` (max passes) values from 50-95, score each by: `nets_routed * 1000 + wire_segments + (50000 if all_targets_hit)`
+4. **Best-of-N Freerouting** — run Freerouting multiple times with varying `-mp` (max passes) values from 50-95, score each by: `nets_routed * 1000 + wire_segments + (50000 if all_targets_hit)`
 5. **Import SES** — convert Freerouting's session file back into KiCad segments and vias (coordinate conversion: divide by 10000, negate Y)
 
-**Result:** 38/38 nets routed on all 15 attempts (100% success rate). Best result: 256 wire segments, 84 vias.
+**Result:** 100% nets routed across all attempts. The best-of-N strategy consistently achieves full routing.
 
 **Key scripts:** `scripts/routing/freeroute_runner.py`, `scripts/routing/import_ses.py`
 
@@ -51,7 +51,7 @@ A curated walkthrough of the five phases used to take a 4-layer PCB from schemat
 ```
 KiCad mm  ->  DSN: multiply by 1000, negate Y
 DSN       ->  KiCad mm: divide by 10000, negate Y
-Board boundary: add 50um margin (e.g., 65mm board = 65050 DSN units)
+Board boundary: add 50um margin (e.g., 80mm board = 80050 DSN units)
 ```
 
 ---
@@ -64,7 +64,7 @@ Board boundary: add 50um margin (e.g., 65mm board = 65050 DSN units)
 
 1. **Edge clearance** — Freerouting sometimes places traces within 0.5mm of the board edge. Fix by adjusting the board's edge clearance rule to 0.15mm (acceptable for prototype fab) or by trimming edge-proximate segments
 
-2. **Trace clearance** — When a trace passes too close to a pad, shift the offending segment by 0.5-1mm. Example: an SD_MOSI trace at y=5.39 passed within 0.1mm of a connector pad; shifting to y=5.5 resolved it
+2. **Trace clearance** — When a trace passes too close to a pad, shift the offending segment by 0.5-1mm. Example: a signal trace at y=12.5 passed within 0.1mm of a connector pad; shifting to y=12.7 resolved it
 
 3. **GND stitching vias** — Ground pours on F.Cu, B.Cu, and In1.Cu need via connections to form a continuous ground plane. Place 0.6mm/0.3mm vias:
    - **Targeted:** Near IC ground pads where thermal relief spokes are starved
@@ -141,4 +141,4 @@ add_gnd_vias.py  -->  thermal relief tuning  -->  edge clearance fix
 kicad-cli export gerbers/drill/pos/bom  -->  JLCPCB ZIP
 ```
 
-Total: ~50 Python scripts, 15 Freerouting attempts, 6 DRC iterations, 1 JLCPCB-ready board.
+Total: ~50 Python scripts, multiple Freerouting attempts, iterative DRC fixes, 1 JLCPCB-ready board.

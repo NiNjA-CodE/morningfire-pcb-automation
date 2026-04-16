@@ -15,7 +15,7 @@ Usage:
     # Fix positions and add net classes:
     python fix_dsn_positions.py board.dsn \\
         --positions corrections.json \\
-        --board-width 65 --board-height 55 \\
+        --board-width 80 --board-height 60 \\
         --net-classes net_classes.json
 
     # Just fix positions (no net class changes):
@@ -74,8 +74,8 @@ def fix_dsn_positions(dsn_text, corrections):
 def fix_dsn_boundaries(dsn_text, old_w, old_h, new_w, new_h):
     """Update board and plane boundary coordinates in DSN text.
 
-    DSN boundary coords use um with 50 um margin (e.g., 65mm -> 65050).
-    Plane polygon coords use 25 um margin (e.g., 65mm -> 65025).
+    DSN boundary coords use um with 50 um margin (e.g., 80mm -> 80050).
+    Plane polygon coords use 25 um margin (e.g., 80mm -> 80025).
     """
     # Board boundary
     old_w_bnd = int(old_w * 1000 + 50)

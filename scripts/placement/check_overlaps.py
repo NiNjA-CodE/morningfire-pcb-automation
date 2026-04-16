@@ -7,7 +7,7 @@ axis-aligned bounding boxes derived from known footprint courtyard dimensions.
 
 Usage:
     # Use a JSON positions file:
-    python check_overlaps.py --positions positions.json --board-width 65 --board-height 55
+    python check_overlaps.py --positions positions.json --board-width 80 --board-height 60
 
     # Use inline component definitions (for quick checks):
     python check_overlaps.py --board-width 50 --board-height 40

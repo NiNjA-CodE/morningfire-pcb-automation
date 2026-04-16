@@ -31,9 +31,9 @@ Usage:
 
 Config JSON format:
     {
-        "board_width": 65,
-        "board_height": 55,
-        "old_board_width": 58,
+        "board_width": 80,
+        "board_height": 60,
+        "old_board_width": 70,
         "old_board_height": 50,
         "gnd_net_name": "GND",
         "zone_layers": ["F.Cu", "B.Cu", "In1.Cu"],

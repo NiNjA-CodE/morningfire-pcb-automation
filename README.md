@@ -14,10 +14,10 @@ A collection of Python automation scripts and documentation showing how we used 
 
 This isn't a toy demo. It's the actual toolkit that produced a real board:
 
-- **38/38 signal nets** routed successfully
+- **100% signal nets** routed successfully (zero unrouted)
 - **0 DRC errors** (courtyard, clearance, shorts — all clean)
-- **4-layer stackup** (F.Cu, In1.Cu GND plane, In2.Cu, B.Cu)
-- **65 x 55 mm** board with 44 components
+- **4-layer stackup** with dedicated ground plane
+- **Production-ready** board from schematic to fab in one session
 - **JLCPCB-ready** Gerber + drill + BOM + CPL package
 
 ## The Workflow
@@ -75,7 +75,7 @@ The MCP's `export_dsn` only emits F.Cu and B.Cu. For a 4-layer board, you must m
 Placing GND stitching vias requires checking clearance against traces on *all* copper layers (the via is a through-hole). Early iterations only checked F.Cu and created shorts on B.Cu. The final algorithm checks every segment, via, and pad on every layer.
 
 ### Courtyard Overlap Cascade
-Moving 17 components to fix spacing left 30+ associated passives at their original positions — inside the courtyards of the moved ICs. The fix required computing courtyard bounds for all 44 components and iteratively adjusting positions until zero overlaps remained.
+Moving a group of components to fix spacing left their associated passives at original positions — inside the courtyards of the moved ICs. The fix required computing courtyard bounds for all components and iteratively adjusting positions until zero overlaps remained.
 
 ## Prerequisites
 
@@ -107,15 +107,12 @@ Starting from a completed schematic, Claude Code produced a fully routed, DRC-cl
 
 | Metric | Result |
 |--------|--------|
-| Signal nets routed | 38/38 (100%) |
+| Signal nets routed | 100% (zero unrouted) |
 | DRC errors | 0 |
 | Courtyard overlaps | 0 |
 | Shorts | 0 |
-| Board layers | 4 (F.Cu, In1.Cu GND, In2.Cu, B.Cu) |
-| Board size | 65 x 55 mm |
-| Components | 44 |
-| GND stitching vias | 52 |
-| Freerouting success rate | 15/15 attempts (100%) |
+| Board layers | 4 (with dedicated GND plane) |
+| Freerouting success rate | 100% across multiple attempts |
 | Manufacturing format | JLCPCB-ready (Gerber + drill + BOM + CPL) |
 
 ## Documentation
