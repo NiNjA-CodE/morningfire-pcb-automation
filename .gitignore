@@ -1,0 +1,34 @@
+# KiCad generated files
+*.kicad_pcb.bak
+*-backups/
+*.lck
+*-temp_view.svg
+
+# Freerouting intermediates
+*.ses
+*.dsn
+
+# DRC reports (regenerate with kicad-cli)
+drc_*.json
+DRC.rpt
+
+# Manufacturing output (regenerate from source)
+gerbers/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo

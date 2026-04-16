@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(kicad-cli*)",
+      "Bash(py *)",
+      "Bash(python *)",
+      "Bash(java -jar*freerouting*)",
+      "Bash(mkdir*)",
+      "Bash(ls*)",
+      "Bash(cp*)",
+      "Bash(mv*)",
+      "Bash(cat*)",
+      "Bash(zip*)",
+      "mcp__kicad__*"
+    ],
+    "deny": []
+  }
+}
