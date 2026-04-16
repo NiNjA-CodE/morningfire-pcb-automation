@@ -11,7 +11,7 @@ The board outline is assumed to be a rectangle starting at the origin (0, 0).
 Zone boundaries are assumed to extend 0.025 mm beyond the board edge on each side.
 
 Usage:
-    # Expand from 58x50 to 65x55, move components, strip traces:
+    # Expand board, move components, strip traces:
     python expand_board.py board.kicad_pcb \\
         --old-width 40 --old-height 30 \\
         --new-width 50 --new-height 40 \\
