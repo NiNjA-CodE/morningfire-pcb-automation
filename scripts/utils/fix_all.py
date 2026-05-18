@@ -72,7 +72,9 @@ DEFAULT_CONFIG = {
     "zone_thermal_gap": 0.3,
     "zone_thermal_bridge": 0.3,
 
-    # Component positions: {"REF": [x, y], ...}
+    # Component positions: {"REF": [x, y], ...} or {"REF": [x, y, rotation], ...}
+    # 2-element entries preserve the existing rotation; 3-element entries
+    # override it (degrees, KiCad convention: 0/90/180/270 commonly).
     "positions": {},
 }
 
@@ -142,27 +144,67 @@ def fix_outline(pcb, cfg):
 # ---------------------------------------------------------------------------
 
 def fix_positions(pcb, positions):
-    """Move footprints to their target (x, y) coordinates."""
+    """Move footprints to their target (x, y[, rotation]) coordinates.
+
+    Each entry in `positions` is either:
+        ref: (x, y)            -- preserves existing rotation
+        ref: (x, y, rotation)  -- explicitly sets rotation (degrees)
+
+    KiCad writes footprint anchors as `(at X Y)` (no rotation) or
+    `(at X Y ROT)`. We match both and write back whichever form the new
+    value requires.
+    """
     fixed = 0
-    for ref, (cx, cy) in positions.items():
+    for ref, target in positions.items():
+        if len(target) == 2:
+            cx, cy = target
+            crot = None  # preserve existing
+        elif len(target) == 3:
+            cx, cy, crot = target
+        else:
+            print(f"    WARNING: {ref} has bad position spec {target!r} — expected [x,y] or [x,y,rot]")
+            continue
+
         pattern = (
-            r'(\(at )([\d.]+) ([\d.]+)'
+            r'(\(at )([\d.\-]+) ([\d.\-]+)(?: ([\d.\-]+))?'
             r'([^)]*\)\n\t\t\(descr[^\n]+\n\t\t\(tags[^\n]+\n\t\t\(property "Reference" "'
             + re.escape(ref) + r'")'
         )
         match = re.search(pattern, pcb)
-        if match:
-            old_x, old_y = float(match.group(2)), float(match.group(3))
-            if abs(old_x - cx) > 0.01 or abs(old_y - cy) > 0.01:
-                old_str = match.group(0)
-                new_str = match.group(1) + f"{cx} {cy}" + match.group(4)
-                pcb = pcb.replace(old_str, new_str, 1)
-                print(f"    Moved {ref}: ({old_x},{old_y}) -> ({cx},{cy})")
-                fixed += 1
-            else:
-                print(f"    {ref}: already at ({cx},{cy})")
-        else:
+        if not match:
             print(f"    WARNING: {ref} not found with position regex")
+            continue
+
+        old_x = float(match.group(2))
+        old_y = float(match.group(3))
+        old_rot = float(match.group(4)) if match.group(4) else 0.0
+        new_rot = crot if crot is not None else old_rot
+
+        changed = (
+            abs(old_x - cx) > 0.01
+            or abs(old_y - cy) > 0.01
+            or (crot is not None and abs(old_rot - new_rot) > 0.01)
+        )
+        if not changed:
+            print(f"    {ref}: already at ({cx},{cy}) rot {old_rot}")
+            continue
+
+        old_str = match.group(0)
+        # Emit rotation only when non-zero (matches KiCad's writer convention)
+        if abs(new_rot) > 0.001:
+            # KiCad writes whole-number rotations as ints (e.g. "90"), not "90.0"
+            rot_str = f"{int(new_rot)}" if abs(new_rot - round(new_rot)) < 1e-4 else f"{new_rot}"
+            replacement = match.group(1) + f"{cx} {cy} {rot_str}"
+        else:
+            replacement = match.group(1) + f"{cx} {cy}"
+        new_str = replacement + match.group(5)
+        pcb = pcb.replace(old_str, new_str, 1)
+        if crot is not None:
+            print(f"    Moved {ref}: ({old_x},{old_y}) rot {old_rot} -> ({cx},{cy}) rot {new_rot}")
+        else:
+            print(f"    Moved {ref}: ({old_x},{old_y}) -> ({cx},{cy})  (rot {old_rot} preserved)")
+        fixed += 1
+
     print(f"  Fixed {fixed} component positions")
     return pcb
 
