@@ -1,0 +1,19 @@
+{
+    "_comment": "fix_all.py config for TuneForge enclosure-access relocate. After applying, run freerouting + import_ses + DRC. See README.md.",
+    "board_width": 70,
+    "board_height": 60,
+    "old_board_width": 65,
+    "old_board_height": 55,
+    "gnd_net_name": "GND",
+    "zone_layers": ["F.Cu", "B.Cu", "In1.Cu", "In2.Cu"],
+    "zone_clearance": 0.3,
+    "zone_min_thickness": 0.2,
+    "zone_thermal_gap": 0.3,
+    "zone_thermal_bridge": 0.3,
+    "positions": {
+        "J2":  [50.0,   51.0, 180],
+        "SW3": [62.0,   35.0,   0],
+        "D5":  [60.0,   24.0,   0],
+        "SW1": [43.275, 32.0,   0]
+    }
+}
